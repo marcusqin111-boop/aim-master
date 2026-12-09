@@ -1,0 +1,80 @@
+name: Build Aim Master installer
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [aim-master.patch, .github/workflows/build.yml]
+permissions:
+  contents: write
+concurrency:
+  group: build
+env:
+  UPSTREAM: 330f0f126de4b2401d84ab0c1523e881858e9538
+  CSC_IDENTITY_AUTO_DISCOVERY: "false"
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 120
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - name: Get Aim Master changes
+        uses: actions/checkout@v4
+        with:
+          path: changes
+      - name: Get openVaim source
+        uses: actions/checkout@v4
+        with:
+          repository: unkwsr/open-aim
+          ref: ${{ env.UPSTREAM }}
+          path: src
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Apply Aim Master name and logo
+        working-directory: src
+        run: git apply --verbose ../changes/aim-master.patch
+      - name: Install build tools
+        working-directory: src/app
+        run: npm ci
+      - name: Build installer
+        working-directory: src/app
+        run: |
+          node ../scripts/build-scenarios.mjs
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          npx electron-builder --win nsis --publish never
+      - name: Test install, start and uninstall
+        working-directory: src/app/dist
+        timeout-minutes: 20
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $dir = 'C:\AimMasterTest'
+          $p = Start-Process .\Aim-Master-Setup.exe -ArgumentList '/S', "/D=$dir" -Wait -PassThru
+          if ($p.ExitCode) { throw "Installer exit code $($p.ExitCode)" }
+          if (-not (Test-Path "$dir\Aim Master.exe")) { Get-ChildItem $dir; throw 'Aim Master.exe was not installed' }
+          Start-Process "$dir\Aim Master.exe"
+          $ok = $false
+          foreach ($i in 1..30) {
+            Start-Sleep 3
+            try { if ((Invoke-WebRequest 'http://127.0.0.1:8000/aim' -TimeoutSec 5).StatusCode -eq 200) { $ok = $true; break } } catch {}
+          }
+          if (-not $ok) { throw 'The app did not start' }
+          $logo = Invoke-WebRequest 'http://127.0.0.1:8000/local/aim-master-logo.svg' -TimeoutSec 5
+          if ($logo.StatusCode -ne 200) { throw 'Logo missing' }
+          Get-Process 'Aim Master' -ErrorAction SilentlyContinue | Stop-Process -Force
+          Start-Sleep 3
+          $u = Get-ChildItem $dir -Filter 'Uninstall*.exe' | Select-Object -First 1
+          if (-not $u) { throw 'Uninstaller missing' }
+          Start-Process $u.FullName -ArgumentList '/S' -Wait
+          'Installed, started and uninstalled.'
+      - name: Publish release
+        working-directory: src/app/dist
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $sha = (Get-FileHash .\Aim-Master-Setup.exe -Algorithm SHA256).Hash.ToLower()
+          "$sha  Aim-Master-Setup.exe" | Set-Content SHA256SUMS.txt
+          $notes = "Aim Master: openVaim 1.5.1 with a new name and logo. Windows 10/11, 64-bit. Not code-signed.`n`nSHA256: ``$sha``"
+          gh release create "v1.5.1-am.${{ github.run_number }}" .\Aim-Master-Setup.exe .\SHA256SUMS.txt --repo "${{ github.repository }}" --target "${{ github.sha }}" --title 'Aim Master 1.5.1' --notes $notes
