@@ -62,6 +62,8 @@ jobs:
       - name: Test partial updater
         working-directory: src/app
         run: |
+          node node_modules/electron/install.js
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
           node ../scripts/test-patch-update.cjs
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
       - name: Build installer
