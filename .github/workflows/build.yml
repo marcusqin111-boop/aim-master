@@ -59,6 +59,11 @@ jobs:
       - name: Install build tools
         working-directory: src/app
         run: npm ci
+      - name: Test partial updater
+        working-directory: src/app
+        run: |
+          node ../scripts/test-patch-update.cjs
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
       - name: Build installer
         working-directory: src/app
         run: |
@@ -89,6 +94,40 @@ jobs:
           if (-not $u) { throw 'Uninstaller missing' }
           Start-Process $u.FullName -ArgumentList '/S' -Wait
           'Installed, started and uninstalled.'
+      - name: Build partial-update files
+        working-directory: src
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $v = '${{ steps.ver.outputs.version }}'
+          New-Item -ItemType Directory -Force prev | Out-Null
+          gh release download --repo "${{ github.repository }}" --pattern openVaim-manifest.json --dir prev 2>$null
+          $prev = if (Test-Path prev\openVaim-manifest.json) { (Resolve-Path prev\openVaim-manifest.json).Path } else { 'none' }
+          "Previous manifest: $prev"
+          node scripts/build-update-pack.mjs --version $v --prev $prev --resources app/dist/win-unpacked/resources --out app/dist/upload
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: Check partial-update files
+        working-directory: src/app/dist/upload
+        run: |
+          $ErrorActionPreference = 'Stop'
+          @'
+          const fs = require("fs"), zlib = require("zlib"), crypto = require("crypto");
+          const m = JSON.parse(fs.readFileSync("openVaim-manifest.json", "utf8"));
+          const tag = "v" + m.version; let n = 0;
+          for (const f of m.files) {
+            if (f.tag !== tag) continue;
+            const fd = fs.openSync(`openVaim-pack-${f.part}.bin`, "r"); const b = Buffer.alloc(f.length);
+            fs.readSync(fd, b, 0, f.length, f.offset); fs.closeSync(fd);
+            const d = f.gz ? zlib.gunzipSync(b) : b;
+            if (d.length !== f.size || crypto.createHash("sha256").update(d).digest("hex") !== f.sha256) throw new Error("Bad pack entry " + f.path);
+            n++;
+          }
+          if (!m.files.some(f => f.path === "app.asar")) throw new Error("No app.asar");
+          console.log(`${m.files.length} files listed, ${n} new files verified.`);
+          '@ | node
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          Get-ChildItem | Format-Table Name, Length
       - name: Publish release
         working-directory: src/app/dist
         env:
@@ -97,4 +136,5 @@ jobs:
           $sha = (Get-FileHash .\Aim-Master-Setup.exe -Algorithm SHA256).Hash.ToLower()
           "$sha  Aim-Master-Setup.exe" | Set-Content SHA256SUMS.txt
           $notes = "Aim Master ${{ steps.ver.outputs.version }}, based on openVaim 1.5.1. Windows 10/11, 64-bit. Not code-signed.`n`nSHA256: ``$sha``"
-          gh release create "v${{ steps.ver.outputs.version }}" .\Aim-Master-Setup.exe .\SHA256SUMS.txt --repo "${{ github.repository }}" --target "${{ github.sha }}" --title 'Aim Master ${{ steps.ver.outputs.version }}' --notes $notes
+          $extra = @(Get-ChildItem upload -File | ForEach-Object { $_.FullName })
+          gh release create "v${{ steps.ver.outputs.version }}" .\Aim-Master-Setup.exe .\SHA256SUMS.txt @extra --repo "${{ github.repository }}" --target "${{ github.sha }}" --title 'Aim Master ${{ steps.ver.outputs.version }}' --notes $notes

@@ -4599,19 +4599,21 @@ index e8d9ee4..a5131e6 100644
      return;
    }
 diff --git a/app/package.json b/app/package.json
-index 02407ef..3b5bdd3 100644
+index 02407ef..6009487 100644
 --- a/app/package.json
 +++ b/app/package.json
-@@ -1,7 +1,7 @@
+@@ -1,8 +1,8 @@
  {
    "name": "aim-trainer",
 -  "productName": "openVaim",
 -  "version": "1.5.1",
+-  "description": "Offline desktop version of the open-aim trainer",
 +  "productName": "Aim Master",
-+  "version": "1.5.3",
-   "description": "Offline desktop version of the open-aim trainer",
++  "version": "1.5.4",
++  "description": "Aim Master",
    "main": "main.js",
    "private": true,
+   "license": "MIT",
 @@ -15,7 +15,7 @@
    },
    "build": {
@@ -4878,6 +4880,19 @@ index 298a519..8f5ccd1 100644
   if(process.env.AIM_WORKER_PROBE==='1'){
    win.webContents.on('console-message',event=>console.log('PAGE',event.level,event.message));
    let busy=false,last=0;const command=path.join(root,'previews/worker-test/probe-command.js'),response=path.join(root,'previews/worker-test/probe-response.json');
+diff --git a/scripts/build-update-pack.mjs b/scripts/build-update-pack.mjs
+index 7b24276..f664fe0 100644
+--- a/scripts/build-update-pack.mjs
++++ b/scripts/build-update-pack.mjs
+@@ -40,7 +40,7 @@ async function loadPrevious() {
+   if (prevArg === "none") return null;
+   let text;
+   if (prevArg === "latest") {
+-    const api = await fetch("https://api.github.com/repos/unkwsr/open-aim/releases/latest", { headers: { "User-Agent": "openVaim-release" } });
++    const api = await fetch("https://api.github.com/repos/marcusqin111-boop/aimmaster/releases/latest", { headers: { "User-Agent": "Aim-Master-release" } });
+     if (!api.ok) throw new Error("GitHub API " + api.status);
+     const rel = await api.json();
+     const asset = rel.assets?.find(a => a.name === "openVaim-manifest.json");
 diff --git a/scripts/test-patch-update.cjs b/scripts/test-patch-update.cjs
 index 5ed03c8..1070b51 100644
 --- a/scripts/test-patch-update.cjs
