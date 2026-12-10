@@ -4318,9 +4318,18 @@ index 5f333c3..0406500 100644
        button.addEventListener("click", open);
      }
 diff --git a/app/i18n/ja.json b/app/i18n/ja.json
-index e5ceed4..e0ddb54 100644
+index e5ceed4..6edc48d 100644
 --- a/app/i18n/ja.json
 +++ b/app/i18n/ja.json
+@@ -2079,7 +2079,7 @@
+  "Its style follows the Enemy kill sound set;": "デザインは敵キル音の設定に合わせます。",
+  "Jett audio:": "ジェット サウンド：",
+  "JOIN THE DISCORD": "DISCORDに参加",
+- "Join the openVaim Discord server to report an issue or share feedback": "openVaimのDiscordサーバーに参加して、不具合の報告や意見をお寄せください",
++ "Join the Aim Master Discord server to report an issue or share feedback": "Aim MasterのDiscordサーバーに参加して、不具合の報告や意見をお寄せください",
+  "Judge": "ジャッジ",
+  "Judge shotgun": "ジャッジ（ショットガン）",
+  "Jump interval": "ジャンプ間隔",
 @@ -2340,8 +2340,8 @@
   "Opening the Creator · 1/4": "クリエイターを開いています · 1/4",
   "Opening the installer. openVaim will close to finish updating.": "インストーラーを開いています。アップデートを完了するためopenVaimを終了します。",
@@ -4343,9 +4352,18 @@ index e5ceed4..e0ddb54 100644
   "Variant": "バリエーション",
   "MVP": "MVP",
 diff --git a/app/i18n/ko.json b/app/i18n/ko.json
-index 9a71f07..79fefa8 100644
+index 9a71f07..4e72218 100644
 --- a/app/i18n/ko.json
 +++ b/app/i18n/ko.json
+@@ -1239,7 +1239,7 @@
+  "Jett audio:": "제트 사운드:",
+  "Jett player arm rig does not match active weapon rig": "제트 플레이어 팔 리그가 활성 무기 리그와 일치하지 않아요",
+  "JOIN THE DISCORD": "디스코드 참여",
+- "Join the openVaim Discord server to report an issue or share feedback": "openVaim 디스코드 서버에서 문제를 알리거나 의견을 남겨 주세요",
++ "Join the Aim Master Discord server to report an issue or share feedback": "Aim Master 디스코드 서버에서 문제를 알리거나 의견을 남겨 주세요",
+  "Judge": "저지",
+  "Judge shotgun": "저지 샷건",
+  "July": "7월",
 @@ -1744,8 +1744,8 @@
   "Opening the Creator · 1/4": "크리에이터 여는 중 · 1/4",
   "Opening the installer. openVaim will close to finish updating.": "설치 프로그램을 열어요. 업데이트를 마치기 위해 openVaim이 종료돼요.",
@@ -4368,9 +4386,18 @@ index 9a71f07..79fefa8 100644
   "Variant": "변형",
   "MVP": "MVP",
 diff --git a/app/i18n/zh.json b/app/i18n/zh.json
-index 925335a..ad4e971 100644
+index 925335a..9d3c9c8 100644
 --- a/app/i18n/zh.json
 +++ b/app/i18n/zh.json
+@@ -2281,7 +2281,7 @@
+  "Its style follows the Enemy kill sound set;": "样式跟随敌人击杀音效设置；",
+  "Jett audio:": "捷风音效：",
+  "JOIN THE DISCORD": "加入 DISCORD",
+- "Join the openVaim Discord server to report an issue or share feedback": "加入 openVaim Discord 服务器反馈问题或提建议",
++ "Join the Aim Master Discord server to report an issue or share feedback": "加入 Aim Master Discord 服务器反馈问题或提建议",
+  "Judge": "判官",
+  "Judge shotgun": "判官霰弹枪",
+  "Karambit Damascus Steel": "爪子刀 大马士革钢",
 @@ -2496,8 +2496,8 @@
   "Opening the Creator · 1/4": "正在打开创作器 · 1/4",
   "Opening the installer. openVaim will close to finish updating.": "正在打开安装程序。openVaim 将关闭以完成更新。",
@@ -4392,6 +4419,27 @@ index 925335a..ad4e971 100644
   "Round": "回合",
   "Variant": "款式",
   "MVP": "MVP",
+diff --git a/app/lobby-bar.js b/app/lobby-bar.js
+index 595825f..80260d8 100644
+--- a/app/lobby-bar.js
++++ b/app/lobby-bar.js
+@@ -172,12 +172,12 @@
+     if (!document.querySelector(".hall-bottombar") || document.querySelector(".es-discord-dock")) return;
+     const link = document.createElement("a");
+     link.className = "es-discord-panel";
+-    // discord-server-v1 (14 Nov 2026): the openVaim Discord server (permanent invite) instead of @xwvu's profile.
+-    link.href = "https://discord.gg/W2RWG392Rm";
++    // discord-server-v1 (14 Nov 2026): the Aim Master Discord server (permanent invite) instead of @xwvu's profile.
++    link.href = "https://discord.gg/9y4JvAytqr";
+     link.target = "_blank";
+     link.rel = "noopener noreferrer";
+-    link.title = "Join the openVaim Discord server to report an issue or share feedback";
+-    link.setAttribute("aria-label", "Join the openVaim Discord server to report an issue or share feedback");
++    link.title = "Join the Aim Master Discord server to report an issue or share feedback";
++    link.setAttribute("aria-label", "Join the Aim Master Discord server to report an issue or share feedback");
+     link.innerHTML = '<span class="es-discord-panel-head"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M5 6.5A16 16 0 0 1 9 5l.5 1a12 12 0 0 1 5 0L15 5a16 16 0 0 1 4 1.5c1.4 2.3 2 5.5 1.7 8.5A15 15 0 0 1 16 18l-.8-1.3c.8-.3 1.4-.7 2-1.1-3.4 1.6-7 1.6-10.4 0 .6.4 1.2.8 2 1.1L8 18a15 15 0 0 1-4.7-3C3 12 3.6 8.8 5 6.5Z"/><path d="M8.5 11.5h.01M15.5 11.5h.01" stroke-width="2.8" stroke-linecap="round"/></svg><span>DISCORD SUPPORT</span></span><strong>Report an issue<br>or share feedback</strong><span class="es-discord-panel-action">JOIN THE DISCORD <span aria-hidden="true">↗</span></span>';
+     // The panel sits in a dock with an arrow tab on its left edge: the arrow slides the panel
+     // off the right edge, leaving only the tab, and the tab brings it back. Remembered.
 diff --git a/app/main.js b/app/main.js
 index e8d9ee4..a5131e6 100644
 --- a/app/main.js
