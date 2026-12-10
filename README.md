@@ -4,6 +4,8 @@
 
 <a href="https://discord.gg/9y4JvAytqr"><img src="https://img.shields.io/badge/%E5%8A%A0%E5%85%A5%E6%88%91%E4%BB%AC-Discord-5865F2?style=for-the-badge&logo=discord&logoColor=white" alt="加入我们的 Discord" height="36"></a>
 
+<img src="images/gameplay.webp" alt="Aim Master 实战画面" width="100%">
+
 练枪软件，基于 [openVaim](https://github.com/unkwsr/open-aim) 1.5.1。支持 64 位 Windows 10 / 11。
 
 ## 下载
