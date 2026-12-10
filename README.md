@@ -12,10 +12,10 @@ Have an idea for a better way to play, or a suggestion? [Get in touch with us on
 
 ## Download
 
-Download [**Aim-Master-Setup.exe**](https://github.com/marcusqin111-boop/aim-master/releases/latest/download/Aim-Master-Setup.exe) (1.7 GB) and double-click it to install. Requires 64-bit Windows 10 or 11.
+Download [**Aim-Master-Setup.exe**](https://github.com/marcusqin111-boop/aimmaster/releases/latest/download/Aim-Master-Setup.exe) (1.7 GB) and double-click it to install. Requires 64-bit Windows 10 or 11.
 
-- The installer is not code-signed, so Windows may say the publisher can't be verified. You can check the file against [SHA256SUMS.txt](https://github.com/marcusqin111-boop/aim-master/releases/latest/download/SHA256SUMS.txt).
-- Since version 1.5.2, in-app updates come from this repository.
+- The installer is not code-signed, so Windows may say the publisher can't be verified. You can check the file against [SHA256SUMS.txt](https://github.com/marcusqin111-boop/aimmaster/releases/latest/download/SHA256SUMS.txt).
+- Since version 1.5.3, in-app updates come from this repository.
 - Settings and training history are stored in `%APPDATA%\AimTrainer`, shared with openVaim.
 - The interface is available in English, 한국어, 日本語 and 中文 under **Settings → Language**.
 
