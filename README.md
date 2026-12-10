@@ -2,7 +2,7 @@
 
 # Aim Master
 
-练枪软件，基于 [openVaim](https://github.com/unkwsr/open-aim) 1.5.1，换了名字和 logo。支持 64 位 Windows 10 / 11。
+练枪软件，基于 [openVaim](https://github.com/unkwsr/open-aim) 1.5.1。支持 64 位 Windows 10 / 11。
 
 ## 下载
 
