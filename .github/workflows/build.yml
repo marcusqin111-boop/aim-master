@@ -36,6 +36,21 @@ jobs:
       - name: Apply Aim Master name and logo
         working-directory: src
         run: git apply --verbose ../changes/aim-master.patch
+      - name: Check version
+        id: ver
+        working-directory: src/app
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $v = (Get-Content package.json -Raw | ConvertFrom-Json).version
+          if ($v -notmatch '^\d+\.\d+\.\d+$') { throw "Bad version $v" }
+          $tags = gh api "repos/${{ github.repository }}/releases?per_page=100" --jq '.[].tag_name'
+          if ($LASTEXITCODE) { throw 'Could not list releases' }
+          if ($tags -contains "v$v") { throw "v$v is already released. Raise the version in app/package.json." }
+          "version=$v" >> $env:GITHUB_OUTPUT
+      - name: Test updater
+        working-directory: src
+        run: node scripts/test-release-updates.cjs
       - name: Install build tools
         working-directory: src/app
         run: npm ci
@@ -76,5 +91,5 @@ jobs:
         run: |
           $sha = (Get-FileHash .\Aim-Master-Setup.exe -Algorithm SHA256).Hash.ToLower()
           "$sha  Aim-Master-Setup.exe" | Set-Content SHA256SUMS.txt
-          $notes = "Aim Master: openVaim 1.5.1 with a new name and logo. Windows 10/11, 64-bit. Not code-signed.`n`nSHA256: ``$sha``"
-          gh release create "v1.5.1-am.${{ github.run_number }}" .\Aim-Master-Setup.exe .\SHA256SUMS.txt --repo "${{ github.repository }}" --target "${{ github.sha }}" --title 'Aim Master 1.5.1' --notes $notes
+          $notes = "Aim Master ${{ steps.ver.outputs.version }}, based on openVaim 1.5.1. Windows 10/11, 64-bit. Not code-signed.`n`nSHA256: ``$sha``"
+          gh release create "v${{ steps.ver.outputs.version }}" .\Aim-Master-Setup.exe .\SHA256SUMS.txt --repo "${{ github.repository }}" --target "${{ github.sha }}" --title 'Aim Master ${{ steps.ver.outputs.version }}' --notes $notes
