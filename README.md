@@ -2,27 +2,31 @@
 
 # Aim Master
 
-<a href="https://discord.gg/9y4JvAytqr"><img src="https://img.shields.io/badge/%E5%8A%A0%E5%85%A5%E6%88%91%E4%BB%AC-Discord-5865F2?style=for-the-badge&logo=discord&logoColor=white" alt="加入我们的 Discord" height="36"></a>
+<a href="https://discord.gg/9y4JvAytqr"><img src="https://img.shields.io/badge/Join%20us-Discord-5865F2?style=for-the-badge&logo=discord&logoColor=white" alt="Join us on Discord" height="36"></a>
 
-<img src="images/gameplay.webp" alt="Aim Master 实战画面" width="100%">
+<img src="images/gameplay.webp" alt="Aim Master gameplay" width="100%">
 
-练枪软件，基于 [openVaim](https://github.com/unkwsr/open-aim) 1.5.1。支持 64 位 Windows 10 / 11。
+Aim Master is a free, non-profit project made for the VALORANT community. Its only goal is to make VALORANT more fun for players who struggle with their aim, so they can improve at their own pace.
 
-## 下载
+Have an idea for a better way to play, or a suggestion? [Get in touch with us on Discord](https://discord.gg/9y4JvAytqr).
 
-到右侧的 **Releases** 下载 `Aim-Master-Setup.exe`，双击安装。
+## Download
 
-- 安装包没有数字签名，Windows 可能会提示“未知发布者”。可以用同一页的 `SHA256SUMS.txt` 核对文件。
-- 软件内的更新来自 openVaim 原作者，装了会变回 openVaim。
-- 设置和训练记录保存在 `%APPDATA%\AimTrainer`，与 openVaim 共用。
+Go to [**Releases**](https://github.com/marcusqin111-boop/aim-master/releases/latest), download `Aim-Master-Setup.exe` and double-click it to install. Requires 64-bit Windows 10 or 11.
 
-## 这个仓库里有什么
+- The installer is not code-signed, so Windows may say the publisher can't be verified. You can check the file against `SHA256SUMS.txt` on the same page.
+- In-app updates come from the original openVaim project. Installing one turns the app back into openVaim.
+- Settings and training history are stored in `%APPDATA%\AimTrainer`, shared with openVaim.
+- The interface is available in English, 한국어, 日本語 and 中文 under **Settings → Language**.
 
-- `aim-master.patch`：相对 openVaim 的全部改动
-- `logo/`：logo 和图标
-- `.github/workflows/build.yml`：取 openVaim 源码、打上补丁、打包、试装，再发布到 Releases
+## What's in this repository
 
-## 来源与许可
+- `aim-master.patch`: every change made to openVaim
+- `logo/`: logo and icons
+- `.github/workflows/build.yml`: gets the openVaim source, applies the patch, builds and tests the installer, then publishes it to Releases
 
-openVaim 的代码使用 MIT 许可，见 `LICENSE`。地图、模型和美术素材不在 MIT 许可范围内。
-本项目与 Riot Games 无关，也未获其认可。VALORANT 及其地图、美术素材归 Riot Games 所有。
+## Credits and license
+
+Based on [openVaim](https://github.com/unkwsr/open-aim) 1.5.1. The openVaim code is MIT licensed, see `LICENSE`. Maps, models and art are not covered by the MIT license.
+
+Aim Master is not affiliated with or endorsed by Riot Games. VALORANT and its maps and art belong to Riot Games.
