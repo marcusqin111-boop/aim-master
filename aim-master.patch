@@ -4599,7 +4599,7 @@ index e8d9ee4..a5131e6 100644
      return;
    }
 diff --git a/app/package.json b/app/package.json
-index 02407ef..18a306b 100644
+index 02407ef..3b5bdd3 100644
 --- a/app/package.json
 +++ b/app/package.json
 @@ -1,7 +1,7 @@
@@ -4608,7 +4608,7 @@ index 02407ef..18a306b 100644
 -  "productName": "openVaim",
 -  "version": "1.5.1",
 +  "productName": "Aim Master",
-+  "version": "1.5.2",
++  "version": "1.5.3",
    "description": "Offline desktop version of the open-aim trainer",
    "main": "main.js",
    "private": true,
@@ -4656,7 +4656,7 @@ index 20d99bc..335570d 100644
      if (exe && !plan.noRelaunch) spawn(exe, [], { detached: true, stdio: "ignore", env, cwd: plan.installDir }).unref();
    } catch (e) { note("relaunch: " + e.message); }
 diff --git a/app/patch-update.js b/app/patch-update.js
-index 249c0f7..9a4678c 100644
+index 249c0f7..cb1a4d8 100644
 --- a/app/patch-update.js
 +++ b/app/patch-update.js
 @@ -10,7 +10,7 @@ const path = require("node:path");
@@ -4664,7 +4664,7 @@ index 249c0f7..9a4678c 100644
  const zlib = require("node:zlib");
  
 -const PACK_PREFIX = "https://github.com/unkwsr/open-aim/releases/download/";
-+const PACK_PREFIX = "https://github.com/marcusqin111-boop/aim-master/releases/download/";
++const PACK_PREFIX = "https://github.com/marcusqin111-boop/aimmaster/releases/download/";
  const STAGING = ".openvaim-update";
  const MAX_FILES = 200000;
  const MERGE_GAP = 1024 * 1024;      // fetch neighbouring files in one request if the gap is small
@@ -4718,7 +4718,7 @@ index 09e9f51..5f410c4 100644
      // installed app (the panel shows progress); portable / dev builds get the panel with the GitHub link.
      // "Cancel" hides it until the next launch; the "!" on the Updates button stays.
 diff --git a/app/release-updates.js b/app/release-updates.js
-index 035ac02..fa83dd3 100644
+index 035ac02..8021783 100644
 --- a/app/release-updates.js
 +++ b/app/release-updates.js
 @@ -5,12 +5,12 @@ const crypto = require("node:crypto");
@@ -4727,8 +4727,8 @@ index 035ac02..fa83dd3 100644
  
 -const API = "https://api.github.com/repos/unkwsr/open-aim/releases/latest";
 -const RELEASES = "https://github.com/unkwsr/open-aim/releases";
-+const API = "https://api.github.com/repos/marcusqin111-boop/aim-master/releases/latest";
-+const RELEASES = "https://github.com/marcusqin111-boop/aim-master/releases";
++const API = "https://api.github.com/repos/marcusqin111-boop/aimmaster/releases/latest";
++const RELEASES = "https://github.com/marcusqin111-boop/aimmaster/releases";
  const MAX_INSTALLER = 2 * 1024 * 1024 * 1024;
  const MANIFEST_NAME = "openVaim-manifest.json"; // patch-updater-v1 (scripts/build-update-pack.mjs)
 -const INSTALLER_NAMES = ["openVaim-Setup.exe", "AimTrainer-Setup.exe"];
@@ -4748,7 +4748,7 @@ index 035ac02..fa83dd3 100644
 -  const asset = uploaded(INSTALLER_NAMES[0]) || uploaded(INSTALLER_NAMES[1]);
 -  const prefix = "https://github.com/unkwsr/open-aim/releases/download/";
 +  const asset = uploaded(INSTALLER_NAMES[0]);
-+  const prefix = "https://github.com/marcusqin111-boop/aim-master/releases/download/";
++  const prefix = "https://github.com/marcusqin111-boop/aimmaster/releases/download/";
    if (!asset || !asset.browser_download_url?.startsWith(prefix) ||
        !Number.isSafeInteger(asset.size) || asset.size <= 0 || asset.size > MAX_INSTALLER ||
        !/^sha256:[a-f0-9]{64}$/i.test(asset.digest || "")) {
@@ -4879,7 +4879,7 @@ index 298a519..8f5ccd1 100644
    win.webContents.on('console-message',event=>console.log('PAGE',event.level,event.message));
    let busy=false,last=0;const command=path.join(root,'previews/worker-test/probe-command.js'),response=path.join(root,'previews/worker-test/probe-response.json');
 diff --git a/scripts/test-patch-update.cjs b/scripts/test-patch-update.cjs
-index 5ed03c8..91880f6 100644
+index 5ed03c8..1070b51 100644
 --- a/scripts/test-patch-update.cjs
 +++ b/scripts/test-patch-update.cjs
 @@ -59,7 +59,7 @@ async function setup(t) {
@@ -4887,7 +4887,7 @@ index 5ed03c8..91880f6 100644
    const requests = [];
    const server = http.createServer((req, res) => {
 -    const m = /^\/unkwsr\/open-aim\/releases\/download\/(v[\d.]+)\/([\w.-]+)$/.exec(req.url);
-+    const m = /^\/marcusqin111-boop\/aim-master\/releases\/download\/(v[\d.]+)\/([\w.-]+)$/.exec(req.url);
++    const m = /^\/marcusqin111-boop\/aimmaster\/releases\/download\/(v[\d.]+)\/([\w.-]+)$/.exec(req.url);
      const file = m && assets[m[1]] && path.join(assets[m[1]], m[2]);
      if (!file || !fs.existsSync(file)) { res.writeHead(404); return res.end(); }
      const data = fs.readFileSync(file);
@@ -4898,10 +4898,10 @@ index 5ed03c8..91880f6 100644
 -    { name: "openVaim-Setup.exe", state: "uploaded", size: installer.length, digest: "sha256:" + sha(installer),
 -      browser_download_url: "https://github.com/unkwsr/open-aim/releases/download/v1.0.1/openVaim-Setup.exe" },
 +    { name: "Aim-Master-Setup.exe", state: "uploaded", size: installer.length, digest: "sha256:" + sha(installer),
-+      browser_download_url: "https://github.com/marcusqin111-boop/aim-master/releases/download/v1.0.1/Aim-Master-Setup.exe" },
++      browser_download_url: "https://github.com/marcusqin111-boop/aimmaster/releases/download/v1.0.1/Aim-Master-Setup.exe" },
      { name: "openVaim-manifest.json", state: "uploaded", size: manifestBuf.length, digest: "sha256:" + sha(manifestBuf),
 -      browser_download_url: "https://github.com/unkwsr/open-aim/releases/download/v1.0.1/openVaim-manifest.json" }] };
-+      browser_download_url: "https://github.com/marcusqin111-boop/aim-master/releases/download/v1.0.1/openVaim-manifest.json" }] };
++      browser_download_url: "https://github.com/marcusqin111-boop/aimmaster/releases/download/v1.0.1/openVaim-manifest.json" }] };
    const fetchImpl = async (url, opts) => {
      if (url.includes("api.github.com")) return new Response(JSON.stringify(release));
 -    if (url.endsWith("openVaim-Setup.exe")) { requests.push({ name: "openVaim-Setup.exe" }); return new Response(installer); }
@@ -4928,7 +4928,7 @@ index 5ed03c8..91880f6 100644
  
  test("different Electron, or a corrupt pack, never touches the install", async t => {
 diff --git a/scripts/test-release-updates.cjs b/scripts/test-release-updates.cjs
-index 8a56881..3ff53df 100644
+index 8a56881..30362da 100644
 --- a/scripts/test-release-updates.cjs
 +++ b/scripts/test-release-updates.cjs
 @@ -7,9 +7,9 @@ const crypto = require('node:crypto');
@@ -4939,7 +4939,7 @@ index 8a56881..3ff53df 100644
 +  return { tag_name: tag, draft: false, prerelease: false, assets: [{ name: 'Aim-Master-Setup.exe', state: 'uploaded', size: payload.length,
      digest: 'sha256:' + crypto.createHash('sha256').update(payload).digest('hex'),
 -    browser_download_url: 'https://github.com/unkwsr/open-aim/releases/download/' + tag + '/AimTrainer-Setup.exe' }] };
-+    browser_download_url: 'https://github.com/marcusqin111-boop/aim-master/releases/download/' + tag + '/Aim-Master-Setup.exe' }] };
++    browser_download_url: 'https://github.com/marcusqin111-boop/aimmaster/releases/download/' + tag + '/Aim-Master-Setup.exe' }] };
  }
  function fixture(t, overrides = {}) {
    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'aim-update-test-'));

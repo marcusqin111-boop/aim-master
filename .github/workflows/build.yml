@@ -48,6 +48,11 @@ jobs:
           if ($LASTEXITCODE) { throw 'Could not list releases' }
           if ($tags -contains "v$v") { throw "v$v is already released. Raise the version in app/package.json." }
           "version=$v" >> $env:GITHUB_OUTPUT
+      - name: Check update address
+        working-directory: src/app
+        run: |
+          $want = 'https://github.com/${{ github.repository }}/releases/download/'
+          if (-not (Select-String -Path release-updates.js -SimpleMatch $want -Quiet)) { throw "release-updates.js does not point to ${{ github.repository }}. Was the repository renamed?" }
       - name: Test updater
         working-directory: src
         run: node scripts/test-release-updates.cjs
